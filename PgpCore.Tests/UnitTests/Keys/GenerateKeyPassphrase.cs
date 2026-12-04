@@ -95,5 +95,41 @@ namespace PgpCore.Tests.UnitTests.Keys
             // Teardown
             testFactory.Teardown();
         }
+
+        /// <summary>
+        /// The integrity check on passphrase-protected secret key material must be the SHA-1 hash
+        /// (S2K usage 254) whatever hash the certifications use. The alternative is the deprecated
+        /// two-octet checksum (S2K usage 255), which gpg reports as "simple checksum" (GitHub issue #347).
+        /// </summary>
+        [Theory]
+        [InlineData(HashAlgorithmTag.Sha1)]
+        [InlineData(HashAlgorithmTag.Sha256)]
+        [InlineData(HashAlgorithmTag.Sha512)]
+        public async Task GenerateKeyAsync_WithPassphrase_ShouldProtectSecretKeysWithSha1Hash(HashAlgorithmTag hashAlgorithm)
+        {
+            // Arrange
+            TestFactory testFactory = new TestFactory();
+            testFactory.Arrange();
+            PGP pgp = new PGP { HashAlgorithmTag = hashAlgorithm };
+
+            // Act
+            await pgp.GenerateKeyAsync(testFactory.PublicKeyFileInfo, testFactory.PrivateKeyFileInfo,
+                testFactory.UserName, testFactory.Password, strength: 1024, certainty: 12);
+
+            // Assert - master key and subkey alike.
+            using (new AssertionScope())
+            using (Stream privateKeyStream = testFactory.PrivateKeyFileInfo.OpenRead())
+            {
+                PgpSecretKeyRingBundle bundle = new PgpSecretKeyRingBundle(PgpUtilities.GetDecoderStream(privateKeyStream));
+                PgpSecretKey[] secretKeys = bundle.GetKeyRings().Cast<PgpSecretKeyRing>().Single()
+                    .GetSecretKeys().Cast<PgpSecretKey>().ToArray();
+
+                secretKeys.Should().HaveCount(2);
+                secretKeys.Should().OnlyContain(key => key.S2kUsage == SecretKeyPacket.UsageSha1);
+            }
+
+            // Teardown
+            testFactory.Teardown();
+        }
     }
 }
