@@ -126,6 +126,9 @@ namespace PgpCore
                 ? SymmetricKeyAlgorithmTag.Null
                 : SymmetricKeyAlgorithm;
 
+            // useSha1 selects the integrity check on the encrypted secret key material and is unrelated to
+            // the certification hash: true writes the SHA-1 hash (S2K usage 254), false the deprecated
+            // two-octet checksum (S2K usage 255), which gpg reports as "simple checksum" (#347).
             PgpKeyRingGenerator keyRingGen = new PgpKeyRingGenerator(
                 PgpSignatureType,
                 masterKey,
@@ -133,7 +136,7 @@ namespace PgpCore
                 secretKeyEncryptionAlgorithm,
                 certificationHashAlgorithm,
                 password.ToCharArray(),
-                certificationHashAlgorithm == HashAlgorithmTag.Sha1,
+                true,
                 signHashGen.Generate(),
                 null,
                 new SecureRandom());
