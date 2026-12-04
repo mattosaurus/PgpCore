@@ -11,10 +11,10 @@
     <PackageProjectUrl>https://github.com/mattosaurus/PgpCore</PackageProjectUrl>
     <RepositoryUrl>https://github.com/mattosaurus/PgpCore</RepositoryUrl>
     <PackageTags>PGP .NET Core</PackageTags>
-    <Version>8.1.1.0</Version>
+    <Version>8.1.2.0</Version>
     <AssemblyVersion>8.0.0.0</AssemblyVersion>
-    <FileVersion>8.1.1</FileVersion>
-    <PackageReleaseNotes>v8.1.1 - Fix ASCII signature name issue.</PackageReleaseNotes>
+    <FileVersion>8.1.2</FileVersion>
+    <PackageReleaseNotes>v8.1.2 - Protect generated secret keys with the SHA-1 hash (S2K usage 254) instead of the two-octet checksum.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <IncludeSymbols>true</IncludeSymbols>
